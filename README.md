@@ -1,2 +1,158 @@
 # MiniAppPython
-Petit desc
+
+[![CI](https://github.com/sgDfQ/MiniAppPython/actions/workflows/ci.yml/badge.svg)](https://github.com/sgDfQ/MiniAppPython/actions/workflows/ci.yml)
+
+Mini API FastAPI qui expose de petits outils (calculs, traitement de texte, conversions et validations), chacun accessible par une route `GET`.
+
+## Sommaire
+
+- [Installation](#installation)
+- [Lancement](#lancement)
+- [Utilisation](#utilisation)
+- [Tests](#tests)
+- [Structure du dépôt](#structure-du-dépôt)
+- [Contribuer](#contribuer)
+- [Équipe](#équipe)
+
+## Installation
+
+Prérequis : Python 3.12 et Git.
+
+```bash
+git clone https://github.com/sgDfQ/MiniAppPython.git
+cd MiniAppPython
+python -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Lancement
+
+```bash
+uvicorn app.main:app --reload
+```
+
+L'API est alors disponible sur http://localhost:8000.
+La documentation interactive générée par FastAPI est sur http://localhost:8000/docs : chaque route peut y être testée depuis le navigateur.
+
+## Utilisation
+
+Toutes les routes sont en `GET`. Une entrée invalide renvoie une erreur **400** avec un message dans `detail`.
+
+### Routes disponibles
+
+| Module | Route | Description |
+|---|---|---|
+| Commun | `/sante` | État de l'API |
+| math | `/factorielle/{n}` | Factorielle de `n` (entier positif ou nul) |
+| math | `/est-premier/{n}` | Indique si `n` est un nombre premier |
+| math | `/pgcd/{a}/{b}` | Plus grand commun diviseur de `a` et `b` |
+| texte | `/palindrome/{chaine}` | Indique si la chaîne est un palindrome (lettres uniquement) |
+| texte | `/voyelles/{chaine}` | Nombre de voyelles de la chaîne |
+| texte | `/inverser/{chaine}` | Chaîne inversée (texte sans chiffres) |
+| conversion | `/celsius-fahrenheit/{c}` | Degrés Celsius en Fahrenheit (pas sous −273,15 °C) |
+| conversion | `/km-miles/{km}` | Kilomètres en miles (distance positive) |
+| conversion | `/euros-devise/{montant}/{devise}` | Euros vers `USD`, `GBP`, `JPY` ou `CHF` (taux fixes) |
+| validation | `/email-valide/{email}` | Vérifie le format d'une adresse email |
+| validation | `/mdp-robuste/{mdp}` | 8 caractères minimum, avec majuscule, minuscule et chiffre |
+| validation | `/code-postal/{code}` | Code postal français à 5 chiffres |
+
+### Exemples de requêtes
+
+Avec l'API lancée en local :
+
+```bash
+curl http://localhost:8000/sante
+# {"statut":"ok"}
+
+curl http://localhost:8000/factorielle/5
+# {"n":5,"resultat":120}
+
+curl http://localhost:8000/pgcd/12/18
+# {"a":12,"b":18,"resultat":6}
+
+curl http://localhost:8000/inverser/python
+# {"chaine":"python","inverse":"nohtyp"}
+
+curl http://localhost:8000/euros-devise/100/usd
+# {"montant":100.0,"devise":"USD","resultat":108.0}
+
+curl http://localhost:8000/code-postal/75001
+# {"code":"75001","valide":true}
+```
+
+Exemple d'erreur :
+
+```bash
+curl http://localhost:8000/factorielle/-1
+# HTTP 400 : {"detail":"Le nombre doit être positif ou nul."}
+```
+
+## Tests
+
+Les tests utilisent `pytest` et le client de test de FastAPI. Chaque fonction est couverte par au moins trois cas : normal, limite et erreur.
+
+```bash
+pytest -v                                   # lancer tous les tests
+pytest tests/test_math.py                   # un seul module
+pytest --cov=app --cov-fail-under=80        # avec la couverture (80 % minimum)
+ruff check .                                # vérifier le style
+```
+
+Le workflow [CI](.github/workflows/ci.yml) lance `ruff` puis `pytest` avec la couverture à chaque push et à chaque pull request. Une pull request ne peut pas être fusionnée si la CI est rouge.
+
+## Structure du dépôt
+
+```
+MiniAppPython/
+├── .github/workflows/ci.yml   intégration continue (ruff + pytest + couverture)
+├── app/
+│   ├── main.py                routes de l'API
+│   ├── erreurs.py             erreur 400 partagée par toutes les routes
+│   └── outils/                un fichier par module
+│       ├── math.py
+│       ├── texte.py
+│       ├── conversion.py
+│       └── validation.py
+├── tests/                     un fichier de test par module, plus test_sante.py
+├── requirements.txt
+└── README.md
+```
+
+## Contribuer
+
+Le projet suit le **GitHub Flow** : `main` est protégée et toujours fonctionnelle, personne ne pousse directement dessus.
+
+1. **Une tâche = une issue**, assignée à la personne qui s'en charge.
+2. **Une branche par issue**, créée depuis `main` à jour, nommée `type/numéro-description` :
+
+   ```bash
+   git switch main
+   git pull
+   git switch -c feat/12-mdp-robuste
+   ```
+
+3. **Des commits atomiques** au format [Conventional Commits](https://www.conventionalcommits.org/fr/) :
+
+   ```
+   feat(validation): ajoute mdp_robuste
+   fix(math): renvoie 400 si n est négatif
+   test(texte): couvre le cas d'une chaîne vide
+   docs(readme): détaille l'installation
+   ```
+
+   Types utilisés : `feat`, `fix`, `test`, `docs`, `refactor`, `ci`, `chore`.
+
+4. **Une pull request vers `main`**, liée à son issue (`Closes #12`), avec la CI verte et au moins une approbation d'un autre membre de l'équipe.
+5. En cas de conflit : `git pull origin main` dans sa branche, résoudre, relancer `pytest`, puis pousser.
+
+## Équipe
+
+| Membre | Module | Contributions |
+|---|---|---|
+| [@NoeChv-n](https://github.com/NoeChv-n) | validation | Socle du projet (`/sante`, `erreurs.py`, dépendances), workflow CI, `email_valide`, `mdp_robuste`, `code_postal` |
+| [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser` |
+| [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd` |
+| [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise` |
+
+Le détail des contributions est visible dans l'onglet [Pull requests](https://github.com/sgDfQ/MiniAppPython/pulls?q=is%3Apr) et avec `git shortlog -sn --all`.

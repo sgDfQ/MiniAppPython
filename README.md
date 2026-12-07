@@ -10,6 +10,7 @@ Mini API FastAPI qui expose de petits outils (calculs, traitement de texte, conv
 - [Lancement](#lancement)
 - [Utilisation](#utilisation)
 - [Tests](#tests)
+- [Déploiement](#déploiement)
 - [Structure du dépôt](#structure-du-dépôt)
 - [Contribuer](#contribuer)
 - [Équipe](#équipe)
@@ -28,11 +29,28 @@ pip install -r requirements.txt
 
 ## Lancement
 
+### En local
+
 ```bash
 uvicorn app.main:app --reload
 ```
 
-L'API est alors disponible sur http://localhost:8000.
+### Avec Docker
+
+Sans installer Python, avec l'image publiée sur ghcr.io :
+
+```bash
+docker run -p 8000:8000 ghcr.io/sgdfq/miniapppython:v1.0.0
+```
+
+Ou en construisant l'image depuis le dépôt :
+
+```bash
+docker build -t miniapppython .
+docker run -p 8000:8000 miniapppython
+```
+
+Dans les deux cas, l'API est alors disponible sur http://localhost:8000.
 La documentation interactive générée par FastAPI est sur http://localhost:8000/docs : chaque route peut y être testée depuis le navigateur.
 
 ## Utilisation
@@ -101,11 +119,22 @@ ruff check .                                # vérifier le style
 
 Le workflow [CI](.github/workflows/ci.yml) lance `ruff` puis `pytest` avec la couverture à chaque push et à chaque pull request. Une pull request ne peut pas être fusionnée si la CI est rouge.
 
+## Déploiement
+
+À chaque tag de version (`v*`), le workflow [Deploy](.github/workflows/deploy.yml) relance les tests puis construit l'image Docker et la publie sur [ghcr.io](https://github.com/sgDfQ/MiniAppPython/pkgs/container/miniapppython), avec le numéro de version et `latest`.
+
+```bash
+git tag v1.1.0
+git push origin v1.1.0
+```
+
 ## Structure du dépôt
 
 ```
 MiniAppPython/
-├── .github/workflows/ci.yml   intégration continue (ruff + pytest + couverture)
+├── .github/workflows/
+│   ├── ci.yml                 intégration continue (ruff + pytest + couverture)
+│   └── deploy.yml             publication de l'image Docker au tag de version
 ├── app/
 │   ├── main.py                routes de l'API
 │   ├── erreurs.py             erreur 400 partagée par toutes les routes
@@ -115,6 +144,7 @@ MiniAppPython/
 │       ├── conversion.py
 │       └── validation.py
 ├── tests/                     un fichier de test par module, plus test_sante.py
+├── Dockerfile                 image Docker de l'API
 ├── requirements.txt
 └── README.md
 ```

@@ -151,7 +151,7 @@ MiniAppPython/
 
 ## Contribuer
 
-Le projet suit le **GitHub Flow** : `main` est protégée et toujours fonctionnelle, personne ne pousse directement dessus.
+Le projet suit le **GitHub Flow** : `main` est toujours fonctionnelle, personne ne pousse directement dessus.
 
 1. **Une tâche = une issue**, assignée à la personne qui s'en charge.
 2. **Une branche par issue**, créée depuis `main` à jour, nommée `type/numéro-description` :

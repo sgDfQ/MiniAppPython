@@ -17,13 +17,14 @@ async def gerer_erreur_http(request, exc):
 
 @app.exception_handler(RequestValidationError)
 async def gerer_erreur_validation(request, exc):
-    # 422 : paramètre du mauvais type ou corps JSON incomplet
+    # 422 : paramètre du mauvais type ou corps JSON incomplet.
+    # Message volontairement générique : le détail de FastAPI (exc.errors()) n'est pas renvoyé.
     return JSONResponse(status_code=422, content=reponse(erreur="Requête invalide"))
 
 
 @app.get("/sante")
 def sante():
-    return {"statut": "ok"}
+    return reponse({"statut": "ok"})
 
 
 app.include_router(math.router)

@@ -73,6 +73,7 @@ En cas d'erreur, `resultat` vaut `null` et `erreur` contient le message ; le cod
 | math | `/factorielle/{n}` | Factorielle de `n` (entier positif ou nul) |
 | math | `/est-premier/{n}` | Indique si `n` est un nombre premier |
 | math | `/pgcd/{a}/{b}` | Plus grand commun diviseur de `a` et `b` |
+| math | `/ppcm/{a}/{b}` | Plus petit commun multiple de `a` et `b` |
 | texte | `/palindrome/{chaine}` | Indique si la chaîne est un palindrome (lettres uniquement) |
 | texte | `/voyelles/{chaine}` | Nombre de voyelles de la chaîne |
 | texte | `/inverser/{chaine}` | Chaîne inversée (texte sans chiffres) |
@@ -99,6 +100,9 @@ curl http://localhost:8000/factorielle/5
 
 curl http://localhost:8000/pgcd/12/18
 # {"resultat":{"a":12,"b":18,"resultat":6},"erreur":null,"version":"1.1.0"}
+
+curl http://localhost:8000/ppcm/12/18
+# {"resultat":{"a":12,"b":18,"resultat":36},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/inverser/python
 # {"resultat":{"chaine":"python","inverse":"nohtyp"},"erreur":null,"version":"1.1.0"}

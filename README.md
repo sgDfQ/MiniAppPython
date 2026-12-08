@@ -57,7 +57,13 @@ La documentation interactive générée par FastAPI est sur http://localhost:800
 
 Les routes sont en `GET`, sauf `/mdp-robuste` qui est en `POST` : un mot de passe ne doit jamais apparaître dans une URL (logs du serveur, historique du navigateur, monitoring), il est donc envoyé dans le corps JSON de la requête.
 
-Une requête mal formée (entrée hors du domaine accepté, paramètre vide…) renvoie une erreur **400** avec un message dans `detail`. Les routes de validation répondent à la question « cette valeur est-elle valide ? » : une valeur invalide n'est pas une erreur, elles renvoient **200** avec `"valide": false`.
+Toutes les réponses, erreurs comprises, ont le même format :
+
+```json
+{"resultat": ..., "erreur": null, "version": "1.1.0"}
+```
+
+En cas d'erreur, `resultat` vaut `null` et `erreur` contient le message ; le code HTTP reste le bon. Une requête mal formée (entrée hors du domaine accepté, paramètre vide…) renvoie une erreur **400**, une route inconnue une **404**, et un paramètre du mauvais type ou un corps JSON incomplet une **422** avec le message générique `"Requête invalide"`. Les routes de validation répondent à la question « cette valeur est-elle valide ? » : une valeur invalide n'est pas une erreur, elles renvoient **200** avec `"valide": false`.
 
 ### Routes disponibles
 
@@ -83,7 +89,7 @@ Avec l'API lancée en local :
 
 ```bash
 curl http://localhost:8000/sante
-# {"statut":"ok"}
+# {"resultat":{"statut":"ok"},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/factorielle/5
 # {"n":5,"resultat":120}
@@ -92,28 +98,28 @@ curl http://localhost:8000/pgcd/12/18
 # {"a":12,"b":18,"resultat":6}
 
 curl http://localhost:8000/inverser/python
-# {"chaine":"python","inverse":"nohtyp"}
+# {"resultat":{"chaine":"python","inverse":"nohtyp"},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/euros-devise/100/usd
 # {"montant":100.0,"devise":"USD","resultat":108.0}
 
 curl http://localhost:8000/code-postal/75001
-# {"code":"75001","valide":true}
+# {"resultat":{"code":"75001","valide":true},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/code-postal/abcde
-# {"code":"abcde","valide":false}
+# {"resultat":{"code":"abcde","valide":false},"erreur":null,"version":"1.1.0"}
 
 curl -X POST http://localhost:8000/mdp-robuste \
      -H "Content-Type: application/json" \
      -d '{"mdp": "Abcdefg1"}'
-# {"valide":true}
+# {"resultat":{"valide":true},"erreur":null,"version":"1.1.0"}
 ```
 
 Exemple d'erreur :
 
 ```bash
 curl http://localhost:8000/factorielle/-1
-# HTTP 400 : {"detail":"Le nombre doit être positif ou nul."}
+# HTTP 400 : {"resultat":null,"erreur":"Le nombre doit être positif ou nul.","version":"1.1.0"}
 ```
 
 ## Tests
@@ -147,7 +153,7 @@ MiniAppPython/
 │   └── deploy.yml             publication de l'image Docker au tag de version
 ├── app/
 │   ├── main.py                création de l'app, /sante et inclusion des routeurs
-│   ├── erreurs.py             erreur 400 partagée par toutes les routes
+│   ├── erreurs.py             format de réponse commun et erreur 400 partagée
 │   ├── routes/                un routeur (APIRouter) par module
 │   │   ├── math.py
 │   │   ├── texte.py
@@ -158,7 +164,7 @@ MiniAppPython/
 │       ├── texte.py
 │       ├── conversion.py
 │       └── validation.py
-├── tests/                     un fichier de test par module, plus test_sante.py
+├── tests/                     un fichier de test par module, plus test_sante.py et test_reponse.py
 ├── Dockerfile                 image Docker de l'API
 ├── requirements.txt
 └── README.md

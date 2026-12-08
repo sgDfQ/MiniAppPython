@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/sgDfQ/MiniAppPython/actions/workflows/ci.yml/badge.svg)](https://github.com/sgDfQ/MiniAppPython/actions/workflows/ci.yml)
 
-Mini API FastAPI qui expose de petits outils (calculs, traitement de texte, conversions et validations), chacun accessible par une route `GET`.
+Mini API FastAPI qui expose de petits outils (calculs, traitement de texte, conversions et validations), chacun accessible par une route HTTP.
 
 ## Sommaire
 
@@ -55,7 +55,9 @@ La documentation interactive générée par FastAPI est sur http://localhost:800
 
 ## Utilisation
 
-Toutes les routes sont en `GET`. Une entrée invalide renvoie une erreur **400** avec un message dans `detail`.
+Les routes sont en `GET`, sauf `/mdp-robuste` qui est en `POST` : un mot de passe ne doit jamais apparaître dans une URL (logs du serveur, historique du navigateur, monitoring), il est donc envoyé dans le corps JSON de la requête.
+
+Une requête mal formée (entrée hors du domaine accepté, paramètre vide…) renvoie une erreur **400** avec un message dans `detail`. Les routes de validation répondent à la question « cette valeur est-elle valide ? » : une valeur invalide n'est pas une erreur, elles renvoient **200** avec `"valide": false`.
 
 ### Routes disponibles
 
@@ -72,7 +74,7 @@ Toutes les routes sont en `GET`. Une entrée invalide renvoie une erreur **400**
 | conversion | `/km-miles/{km}` | Kilomètres en miles (distance positive) |
 | conversion | `/euros-devise/{montant}/{devise}` | Euros vers `USD`, `GBP`, `JPY` ou `CHF` (taux fixes) |
 | validation | `/email-valide/{email}` | Vérifie le format d'une adresse email |
-| validation | `/mdp-robuste/{mdp}` | 8 caractères minimum, avec majuscule, minuscule et chiffre |
+| validation | `POST /mdp-robuste` | Corps `{"mdp": "..."}` : 8 caractères minimum, avec majuscule, minuscule et chiffre |
 | validation | `/code-postal/{code}` | Code postal français à 5 chiffres |
 
 ### Exemples de requêtes
@@ -97,6 +99,14 @@ curl http://localhost:8000/euros-devise/100/usd
 
 curl http://localhost:8000/code-postal/75001
 # {"code":"75001","valide":true}
+
+curl http://localhost:8000/code-postal/abcde
+# {"code":"abcde","valide":false}
+
+curl -X POST http://localhost:8000/mdp-robuste \
+     -H "Content-Type: application/json" \
+     -d '{"mdp": "Abcdefg1"}'
+# {"valide":true}
 ```
 
 Exemple d'erreur :
@@ -136,9 +146,14 @@ MiniAppPython/
 │   ├── ci.yml                 intégration continue (ruff + pytest + couverture)
 │   └── deploy.yml             publication de l'image Docker au tag de version
 ├── app/
-│   ├── main.py                routes de l'API
+│   ├── main.py                création de l'app, /sante et inclusion des routeurs
 │   ├── erreurs.py             erreur 400 partagée par toutes les routes
-│   └── outils/                un fichier par module
+│   ├── routes/                un routeur (APIRouter) par module
+│   │   ├── math.py
+│   │   ├── texte.py
+│   │   ├── conversion.py
+│   │   └── validation.py
+│   └── outils/                fonctions métier et contrôles d'entrée, un fichier par module
 │       ├── math.py
 │       ├── texte.py
 │       ├── conversion.py

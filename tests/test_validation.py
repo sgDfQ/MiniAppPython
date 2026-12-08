@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -16,6 +17,11 @@ def test_email_valide_erreur():
     assert email_valide("pas-un-email") is False
 
 
+def test_email_vide_leve_erreur():
+    with pytest.raises(ValueError):
+        email_valide("")
+
+
 client = TestClient(app)
 
 
@@ -26,7 +32,15 @@ def test_route_email_valide():
 
 
 def test_route_email_invalide():
+    # Une valeur invalide est une réponse normale : 200 avec valide à false
     reponse = client.get("/email-valide/pas-un-email")
+    assert reponse.status_code == 200
+    assert reponse.json() == {"email": "pas-un-email", "valide": False}
+
+
+def test_route_email_vide():
+    # Paramètre vide (espaces) -> requête mal formée
+    reponse = client.get("/email-valide/%20")
     assert reponse.status_code == 400
 
 
@@ -42,15 +56,32 @@ def test_mdp_robuste_erreur():
     assert mdp_robuste("abcdefgh") is False
 
 
+def test_mdp_robuste_vide_leve_erreur():
+    with pytest.raises(ValueError):
+        mdp_robuste("")
+
+
 def test_route_mdp_robuste():
-    reponse = client.get("/mdp-robuste/Abcdefg1")
+    reponse = client.post("/mdp-robuste", json={"mdp": "Abcdefg1"})
     assert reponse.status_code == 200
-    assert reponse.json()["valide"] is True
+    assert reponse.json() == {"valide": True}
 
 
 def test_route_mdp_faible():
-    reponse = client.get("/mdp-robuste/abc")
+    reponse = client.post("/mdp-robuste", json={"mdp": "abc"})
+    assert reponse.status_code == 200
+    assert reponse.json() == {"valide": False}
+
+
+def test_route_mdp_vide():
+    reponse = client.post("/mdp-robuste", json={"mdp": ""})
     assert reponse.status_code == 400
+
+
+def test_route_mdp_ne_passe_plus_par_l_url():
+    # L'ancienne route GET avec le mot de passe dans l'URL n'existe plus
+    reponse = client.get("/mdp-robuste/Abcdefg1")
+    assert reponse.status_code == 404
 
 
 def test_code_postal_normal():
@@ -65,7 +96,11 @@ def test_code_postal_limite():
 
 def test_code_postal_erreur():
     assert code_postal("75A01") is False
-    assert code_postal("") is False
+
+
+def test_code_postal_vide_leve_erreur():
+    with pytest.raises(ValueError):
+        code_postal("")
 
 
 def test_route_code_postal():
@@ -76,4 +111,10 @@ def test_route_code_postal():
 
 def test_route_code_postal_invalide():
     reponse = client.get("/code-postal/abcde")
+    assert reponse.status_code == 200
+    assert reponse.json() == {"code": "abcde", "valide": False}
+
+
+def test_route_code_postal_vide():
+    reponse = client.get("/code-postal/%20")
     assert reponse.status_code == 400

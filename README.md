@@ -101,7 +101,7 @@ curl http://localhost:8000/inverser/python
 # {"resultat":{"chaine":"python","inverse":"nohtyp"},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/euros-devise/100/usd
-# {"montant":100.0,"devise":"USD","resultat":108.0}
+# {"resultat":{"montant":100.0,"devise":"USD","resultat":108.0},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/code-postal/75001
 # {"resultat":{"code":"75001","valide":true},"erreur":null,"version":"1.1.0"}

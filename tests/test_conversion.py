@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.erreurs import VERSION
 from app.main import app
 from app.outils.conversion import celsius_fahrenheit, euros_devise, km_miles
 
@@ -74,34 +75,47 @@ def test_conversions_refusent_valeurs_non_finies(valeur):
 def test_route_celsius_fahrenheit_ok():
     r = client.get("/celsius-fahrenheit/100")
     assert r.status_code == 200
-    assert r.json()["resultat"] == 212
+    assert r.json() == {"resultat": {"c": 100.0, "resultat": 212.0}, "erreur": None, "version": VERSION}
 
 
 def test_route_celsius_fahrenheit_400():
     r = client.get("/celsius-fahrenheit/-300")
     assert r.status_code == 400
+    assert r.json()["resultat"] is None
+    assert r.json()["erreur"] == "température sous le zéro absolu (-273.15 °C)"
+    assert r.json()["version"] == VERSION
 
 
 def test_route_km_miles_ok():
     r = client.get("/km-miles/10")
     assert r.status_code == 200
-    assert round(r.json()["resultat"], 2) == 6.21
+    assert round(r.json()["resultat"]["resultat"], 2) == 6.21
+    assert r.json()["erreur"] is None
+    assert r.json()["version"] == VERSION
 
 
 def test_route_km_miles_400():
     r = client.get("/km-miles/-5")
     assert r.status_code == 400
+    assert r.json()["resultat"] is None
+    assert r.json()["erreur"] == "une distance ne peut pas être négative"
 
 
 def test_route_euros_devise_ok():
-    r = client.get("/euros-devise/100/USD")
+    r = client.get("/euros-devise/100/usd")
     assert r.status_code == 200
-    assert r.json()["resultat"] == 108
+    assert r.json() == {
+        "resultat": {"montant": 100.0, "devise": "USD", "resultat": 108.0},
+        "erreur": None,
+        "version": VERSION,
+    }
 
 
 def test_route_euros_devise_400():
     r = client.get("/euros-devise/100/XYZ")
     assert r.status_code == 400
+    assert r.json()["resultat"] is None
+    assert r.json()["erreur"] == "devise inconnue : XYZ"
 
 
 @pytest.mark.parametrize("url", [
@@ -112,4 +126,7 @@ def test_route_euros_devise_400():
     "/euros-devise/1e307/JPY",
 ])
 def test_routes_non_finies_400(url):
-    assert client.get(url).status_code == 400
+    r = client.get(url)
+    assert r.status_code == 400
+    assert r.json()["resultat"] is None
+    assert r.json()["erreur"] is not None

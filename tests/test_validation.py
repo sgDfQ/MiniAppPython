@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.erreurs import VERSION
 from app.main import app
-from app.outils.validation import code_postal, email_valide, mdp_robuste
+from app.outils.validation import code_postal, email_valide, mdp_robuste, telephone
 
 
 def test_email_valide_normal():
@@ -125,3 +125,51 @@ def test_route_code_postal_vide():
     assert reponse.status_code == 400
     assert reponse.json()["resultat"] is None
     assert reponse.json()["erreur"]
+
+
+def test_telephone_normal():
+    assert telephone("0612345678") is True
+
+
+def test_telephone_limite():
+    # Séparateurs et indicatif international acceptés
+    assert telephone("06 12 34 56 78") is True
+    assert telephone("01.23.45.67.89") is True
+    assert telephone("+33612345678") is True
+    # 9 ou 11 chiffres, préfixe 00 ou 0 suivi de 0 : invalides
+    assert telephone("061234567") is False
+    assert telephone("06123456789") is False
+    assert telephone("0012345678") is False
+
+
+def test_telephone_erreur():
+    assert telephone("06ab345678") is False
+
+
+def test_telephone_vide_leve_erreur():
+    with pytest.raises(ValueError):
+        telephone("")
+
+
+def test_route_telephone():
+    reponse = client.get("/telephone/0612345678")
+    assert reponse.status_code == 200
+    assert reponse.json() == {"resultat": {"numero": "0612345678", "valide": True}, "erreur": None, "version": VERSION}
+
+
+def test_route_telephone_invalide():
+    reponse = client.get("/telephone/12345")
+    assert reponse.status_code == 200
+    assert reponse.json() == {"resultat": {"numero": "12345", "valide": False}, "erreur": None, "version": VERSION}
+
+
+def test_route_telephone_vide():
+    reponse = client.get("/telephone/%20")
+    assert reponse.status_code == 400
+    assert reponse.json()["resultat"] is None
+    assert reponse.json()["erreur"] == "Le paramètre 'numero' ne doit pas être vide"
+
+
+def test_route_telephone_dans_la_doc():
+    # La route doit apparaître dans /docs (schéma OpenAPI)
+    assert "/telephone/{numero}" in client.get("/openapi.json").json()["paths"]

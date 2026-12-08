@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app.erreurs import erreur_400, reponse
-from app.outils.validation import code_postal, email_valide, mdp_robuste
+from app.outils.validation import code_postal, email_valide, mdp_robuste, telephone
 
 router = APIRouter(tags=["validation"])
 
@@ -32,5 +32,13 @@ def route_mdp_robuste(corps: MotDePasse):
 def route_code_postal(code: str):
     try:
         return reponse({"code": code, "valide": code_postal(code)})
+    except ValueError as e:
+        raise erreur_400(str(e))
+
+
+@router.get("/telephone/{numero}")
+def route_telephone(numero: str):
+    try:
+        return reponse({"numero": numero, "valide": telephone(numero)})
     except ValueError as e:
         raise erreur_400(str(e))

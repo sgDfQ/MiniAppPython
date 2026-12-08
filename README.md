@@ -84,6 +84,7 @@ En cas d'erreur, `resultat` vaut `null` et `erreur` contient le message ; le cod
 | validation | `/email-valide/{email}` | Vérifie le format d'une adresse email |
 | validation | `POST /mdp-robuste` | Corps `{"mdp": "..."}` : 8 caractères minimum, avec majuscule, minuscule et chiffre |
 | validation | `/code-postal/{code}` | Code postal français à 5 chiffres |
+| validation | `/telephone/{numero}` | Numéro français : 10 chiffres commençant par 0, ou `+33` (espaces, points et tirets acceptés) |
 
 ### Exemples de requêtes
 
@@ -113,6 +114,9 @@ curl http://localhost:8000/code-postal/75001
 
 curl http://localhost:8000/code-postal/abcde
 # {"resultat":{"code":"abcde","valide":false},"erreur":null,"version":"1.1.0"}
+
+curl http://localhost:8000/telephone/0612345678
+# {"resultat":{"numero":"0612345678","valide":true},"erreur":null,"version":"1.1.0"}
 
 curl -X POST http://localhost:8000/mdp-robuste \
      -H "Content-Type: application/json" \
@@ -206,7 +210,7 @@ Le projet suit le **GitHub Flow** : `main` est toujours fonctionnelle, personne 
 
 | Membre | Module | Contributions |
 |---|---|---|
-| [@NoeChv-n](https://github.com/NoeChv-n) | validation | Socle du projet (`/sante`, `erreurs.py`, dépendances), workflow CI, `email_valide`, `mdp_robuste`, `code_postal` |
+| [@NoeChv-n](https://github.com/NoeChv-n) | validation | Socle du projet (`/sante`, `erreurs.py`, dépendances), workflow CI, `email_valide`, `mdp_robuste`, `code_postal`, `telephone` |
 | [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser`, `compter_mots` |
 | [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd` |
 | [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise`, `devise_euros` |

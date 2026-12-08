@@ -216,9 +216,8 @@ Le projet suit le **GitHub Flow** : `main` est toujours fonctionnelle, personne 
 |---|---|---|
 | [@NoeChv-n](https://github.com/NoeChv-n) | validation | Socle du projet (`/sante`, `erreurs.py`, dépendances), workflow CI, `email_valide`, `mdp_robuste`, `code_postal`, `telephone` |
 | [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser`, `compter_mots` |
-| [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd` |
+| [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd`, `ppcm` |
 | [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise`, `devise_euros` |
-
 Le détail des contributions est visible dans l'onglet [Pull requests](https://github.com/sgDfQ/MiniAppPython/pulls?q=is%3Apr) et avec `git shortlog -sn --all`.
 
 ## Licence

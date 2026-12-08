@@ -92,10 +92,10 @@ curl http://localhost:8000/sante
 # {"resultat":{"statut":"ok"},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/factorielle/5
-# {"n":5,"resultat":120}
+# {"resultat":{"n":5,"resultat":120},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/pgcd/12/18
-# {"a":12,"b":18,"resultat":6}
+# {"resultat":{"a":12,"b":18,"resultat":6},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/inverser/python
 # {"resultat":{"chaine":"python","inverse":"nohtyp"},"erreur":null,"version":"1.1.0"}

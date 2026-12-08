@@ -1,7 +1,12 @@
 from fastapi import APIRouter
 
 from app.erreurs import erreur_400, reponse
-from app.outils.conversion import celsius_fahrenheit, euros_devise, km_miles
+from app.outils.conversion import (
+    celsius_fahrenheit,
+    devise_euros,
+    euros_devise,
+    km_miles,
+)
 
 router = APIRouter(tags=["conversion"])
 
@@ -27,5 +32,14 @@ def route_euros_devise(montant: float, devise: str):
     try:
         return reponse({"montant": montant, "devise": devise.upper(),
                         "resultat": euros_devise(montant, devise)})
+    except ValueError as e:
+        raise erreur_400(str(e))
+
+
+@router.get("/devise-euros/{montant}/{devise}")
+def route_devise_euros(montant: float, devise: str):
+    try:
+        return reponse({"montant": montant, "devise": devise.upper(),
+                        "resultat": devise_euros(montant, devise)})
     except ValueError as e:
         raise erreur_400(str(e))

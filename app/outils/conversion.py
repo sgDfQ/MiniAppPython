@@ -40,3 +40,19 @@ def euros_devise(montant: float, devise: str) -> float:
     resultat = round(montant * TAUX_EUR[devise], 2)
     _verifier_fini(resultat)
     return resultat
+
+
+def devise_euros(montant: float, devise: str) -> float:
+    """Convertit un montant exprimé dans une devise vers des euros.
+
+    Conversion inverse de euros_devise, avec les mêmes taux fixes.
+    """
+    _verifier_fini(montant)
+    if montant < 0:
+        raise ValueError("le montant ne peut pas être négatif")
+    devise = devise.strip().upper()
+    if devise not in TAUX_EUR:
+        raise ValueError(f"devise inconnue : {devise}")
+    resultat = round(montant / TAUX_EUR[devise], 2)
+    _verifier_fini(resultat)
+    return resultat

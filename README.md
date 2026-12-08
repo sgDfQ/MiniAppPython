@@ -186,3 +186,7 @@ Le projet suit le **GitHub Flow** : `main` est protégée et toujours fonctionne
 | [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise` |
 
 Le détail des contributions est visible dans l'onglet [Pull requests](https://github.com/sgDfQ/MiniAppPython/pulls?q=is%3Apr) et avec `git shortlog -sn --all`.
+
+## Licence
+
+Projet distribué sous licence MIT : voir le fichier [LICENSE](LICENSE).

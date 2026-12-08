@@ -50,6 +50,17 @@ def inverser(chaine):
     return chaine[::-1]
 
 
+def compter_mots(texte):
+    """Compte les mots du texte (séparés par des espaces).
+
+    Lève ValueError si le texte ne contient aucune lettre.
+    """
+    if not any(caractere.isalpha() for caractere in texte):
+        raise ValueError("Le texte doit contenir au moins une lettre")
+
+    return len(texte.split())
+
+
 if __name__ == "__main__":
     if palindrome(input()):
         print("Palindrome.")

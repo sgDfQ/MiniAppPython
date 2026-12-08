@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.erreurs import erreur_400, reponse
-from app.outils.texte import compter_voyelles, inverser, palindrome
+from app.outils.texte import compter_mots, compter_voyelles, inverser, palindrome
 
 router = APIRouter(tags=["texte"])
 
@@ -26,5 +26,13 @@ def route_voyelles(chaine: str):
 def route_inverser(chaine: str):
     try:
         return reponse({"chaine": chaine, "inverse": inverser(chaine)})
+    except ValueError as e:
+        raise erreur_400(str(e))
+
+
+@router.get("/compter-mots/{texte}")
+def route_compter_mots(texte: str):
+    try:
+        return reponse({"texte": texte, "nombre_mots": compter_mots(texte)})
     except ValueError as e:
         raise erreur_400(str(e))

@@ -76,6 +76,7 @@ En cas d'erreur, `resultat` vaut `null` et `erreur` contient le message ; le cod
 | texte | `/palindrome/{chaine}` | Indique si la chaîne est un palindrome (lettres uniquement) |
 | texte | `/voyelles/{chaine}` | Nombre de voyelles de la chaîne |
 | texte | `/inverser/{chaine}` | Chaîne inversée (texte sans chiffres) |
+| texte | `/compter-mots/{texte}` | Nombre de mots du texte |
 | conversion | `/celsius-fahrenheit/{c}` | Degrés Celsius en Fahrenheit (pas sous −273,15 °C) |
 | conversion | `/km-miles/{km}` | Kilomètres en miles (distance positive) |
 | conversion | `/euros-devise/{montant}/{devise}` | Euros vers `USD`, `GBP`, `JPY` ou `CHF` (taux fixes) |
@@ -206,7 +207,7 @@ Le projet suit le **GitHub Flow** : `main` est toujours fonctionnelle, personne 
 | Membre | Module | Contributions |
 |---|---|---|
 | [@NoeChv-n](https://github.com/NoeChv-n) | validation | Socle du projet (`/sante`, `erreurs.py`, dépendances), workflow CI, `email_valide`, `mdp_robuste`, `code_postal` |
-| [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser` |
+| [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser`, `compter_mots` |
 | [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd` |
 | [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise`, `devise_euros` |
 

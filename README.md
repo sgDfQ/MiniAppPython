@@ -79,6 +79,7 @@ En cas d'erreur, `resultat` vaut `null` et `erreur` contient le message ; le cod
 | conversion | `/celsius-fahrenheit/{c}` | Degrés Celsius en Fahrenheit (pas sous −273,15 °C) |
 | conversion | `/km-miles/{km}` | Kilomètres en miles (distance positive) |
 | conversion | `/euros-devise/{montant}/{devise}` | Euros vers `USD`, `GBP`, `JPY` ou `CHF` (taux fixes) |
+| conversion | `/devise-euros/{montant}/{devise}` | `USD`, `GBP`, `JPY` ou `CHF` vers euros (conversion inverse) |
 | validation | `/email-valide/{email}` | Vérifie le format d'une adresse email |
 | validation | `POST /mdp-robuste` | Corps `{"mdp": "..."}` : 8 caractères minimum, avec majuscule, minuscule et chiffre |
 | validation | `/code-postal/{code}` | Code postal français à 5 chiffres |
@@ -102,6 +103,9 @@ curl http://localhost:8000/inverser/python
 
 curl http://localhost:8000/euros-devise/100/usd
 # {"resultat":{"montant":100.0,"devise":"USD","resultat":108.0},"erreur":null,"version":"1.1.0"}
+
+curl http://localhost:8000/devise-euros/108/usd
+# {"resultat":{"montant":108.0,"devise":"USD","resultat":100.0},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/code-postal/75001
 # {"resultat":{"code":"75001","valide":true},"erreur":null,"version":"1.1.0"}
@@ -204,7 +208,7 @@ Le projet suit le **GitHub Flow** : `main` est toujours fonctionnelle, personne 
 | [@NoeChv-n](https://github.com/NoeChv-n) | validation | Socle du projet (`/sante`, `erreurs.py`, dépendances), workflow CI, `email_valide`, `mdp_robuste`, `code_postal` |
 | [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser` |
 | [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd` |
-| [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise` |
+| [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise`, `devise_euros` |
 
 Le détail des contributions est visible dans l'onglet [Pull requests](https://github.com/sgDfQ/MiniAppPython/pulls?q=is%3Apr) et avec `git shortlog -sn --all`.
 

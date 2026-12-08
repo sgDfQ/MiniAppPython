@@ -3,7 +3,12 @@ from fastapi.testclient import TestClient
 
 from app.erreurs import VERSION
 from app.main import app
-from app.outils.conversion import celsius_fahrenheit, euros_devise, km_miles
+from app.outils.conversion import (
+    celsius_fahrenheit,
+    devise_euros,
+    euros_devise,
+    km_miles,
+)
 
 client = TestClient(app)
 
@@ -58,6 +63,36 @@ def test_euros_devise_inconnue():
         euros_devise(100, "XYZ")
 
 
+# --- devise_euros ---
+
+def test_devise_euros_108_usd():
+    assert devise_euros(108, "USD") == 100
+
+
+def test_devise_euros_de_0():
+    # Cas limite : 0 dans n'importe quelle devise vaut 0 euro
+    assert devise_euros(0, "JPY") == 0
+
+
+def test_devise_euros_minuscules_et_espaces():
+    assert devise_euros(108, "  usd  ") == 100
+
+
+def test_devise_euros_negatif():
+    with pytest.raises(ValueError):
+        devise_euros(-10, "USD")
+
+
+def test_devise_euros_inconnue():
+    with pytest.raises(ValueError):
+        devise_euros(100, "XYZ")
+
+
+def test_devise_euros_annule_euros_devise():
+    # Aller-retour : 250 euros convertis puis reconvertis redonnent 250 euros
+    assert devise_euros(euros_devise(250, "GBP"), "GBP") == 250
+
+
 # --- valeurs non finies (nan, inf) ---
 
 @pytest.mark.parametrize("valeur", [float("nan"), float("inf"), float("-inf")])
@@ -68,6 +103,8 @@ def test_conversions_refusent_valeurs_non_finies(valeur):
         km_miles(valeur)
     with pytest.raises(ValueError):
         euros_devise(valeur, "USD")
+    with pytest.raises(ValueError):
+        devise_euros(valeur, "USD")
 
 
 # --- routes ---
@@ -118,12 +155,30 @@ def test_route_euros_devise_400():
     assert r.json()["erreur"] == "devise inconnue : XYZ"
 
 
+def test_route_devise_euros_ok():
+    r = client.get("/devise-euros/108/usd")
+    assert r.status_code == 200
+    assert r.json() == {
+        "resultat": {"montant": 108.0, "devise": "USD", "resultat": 100.0},
+        "erreur": None,
+        "version": VERSION,
+    }
+
+
+def test_route_devise_euros_400():
+    r = client.get("/devise-euros/108/XYZ")
+    assert r.status_code == 400
+    assert r.json()["resultat"] is None
+    assert r.json()["erreur"] == "devise inconnue : XYZ"
+
+
 @pytest.mark.parametrize("url", [
     "/celsius-fahrenheit/nan",
     "/km-miles/inf",
     "/euros-devise/nan/USD",
     "/celsius-fahrenheit/1e308",
     "/euros-devise/1e307/JPY",
+    "/devise-euros/nan/USD",
 ])
 def test_routes_non_finies_400(url):
     r = client.get(url)

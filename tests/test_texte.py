@@ -31,20 +31,20 @@ def test_palindrome_invalide_leve_erreur(chaine):
 def test_route_palindrome_valide():
     reponse = client.get("/palindrome/radar")
     assert reponse.status_code == 200
-    assert reponse.json()["est_palindrome"] is True
+    assert reponse.json()["resultat"]["est_palindrome"] is True
 
 
 def test_route_palindrome_non_palindrome():
     reponse = client.get("/palindrome/python")
     assert reponse.status_code == 200
-    assert reponse.json()["est_palindrome"] is False
+    assert reponse.json()["resultat"]["est_palindrome"] is False
 
 
 def test_route_palindrome_invalide():
     # Saisie non alphabétique -> erreur HTTP 400
     reponse = client.get("/palindrome/12345")
     assert reponse.status_code == 400
-    assert reponse.json()["detail"] == (
+    assert reponse.json()["erreur"] == (
         "Le paramètre 'chaine' est invalide : seules les lettres sont autorisées."
     )
 
@@ -77,13 +77,13 @@ def test_compter_voyelles_sans_lettre_leve_erreur(chaine):
 def test_route_voyelles_valide():
     reponse = client.get("/voyelles/bonjour")
     assert reponse.status_code == 200
-    assert reponse.json()["nombre_voyelles"] == 3
+    assert reponse.json()["resultat"]["nombre_voyelles"] == 3
 
 
 def test_route_voyelles_sans_voyelle():
     reponse = client.get("/voyelles/bcdfg")
     assert reponse.status_code == 200
-    assert reponse.json()["nombre_voyelles"] == 0
+    assert reponse.json()["resultat"]["nombre_voyelles"] == 0
 
 
 def test_route_voyelles_invalide():
@@ -116,13 +116,13 @@ def test_inverser_invalide_leve_erreur(chaine):
 def test_route_inverser_valide():
     reponse = client.get("/inverser/bonjour")
     assert reponse.status_code == 200
-    assert reponse.json()["inverse"] == "ruojnob"
+    assert reponse.json()["resultat"]["inverse"] == "ruojnob"
 
 
 def test_route_inverser_espaces():
     reponse = client.get("/inverser/bonjour le monde")
     assert reponse.status_code == 200
-    assert reponse.json()["inverse"] == "ednom el ruojnob"
+    assert reponse.json()["resultat"]["inverse"] == "ednom el ruojnob"
 
 
 def test_route_inverser_invalide():

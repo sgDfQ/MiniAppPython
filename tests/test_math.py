@@ -50,7 +50,7 @@ def test_route_factorielle_cas_normal():
 def test_route_factorielle_cas_erreur():
     reponse = client.get("/factorielle/-1")
     assert reponse.status_code == 400
-    assert reponse.json()["detail"] == "Le nombre doit être positif ou nul."
+    assert reponse.json()["erreur"] == "Le nombre doit être positif ou nul."
 
 
 def test_route_factorielle_grande_valeur_renvoie_400():
@@ -92,7 +92,7 @@ def test_route_est_premier_cas_normal():
 def test_route_est_premier_cas_erreur():
     reponse = client.get("/est-premier/-3")
     assert reponse.status_code == 400
-    assert reponse.json()["detail"] == "Le nombre doit être positif ou nul."
+    assert reponse.json()["erreur"] == "Le nombre doit être positif ou nul."
 
 
 # --- pgcd : fonction ---
@@ -123,4 +123,4 @@ def test_route_pgcd_cas_normal():
 def test_route_pgcd_cas_erreur():
     reponse = client.get("/pgcd/0/0")
     assert reponse.status_code == 400
-    assert reponse.json()["detail"] == "Le PGCD de 0 et 0 n'est pas défini."
+    assert reponse.json()["erreur"] == "Le PGCD de 0 et 0 n'est pas défini."

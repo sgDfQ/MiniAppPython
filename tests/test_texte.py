@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -19,6 +20,12 @@ def test_palindrome_erreur():
     # Chaine non symetrique
     assert palindrome("bonjour") is False
 
+
+@pytest.mark.parametrize("chaine", ["", "12345", "ka yak"])
+def test_palindrome_invalide_leve_erreur(chaine):
+    with pytest.raises(ValueError):
+        palindrome(chaine)
+
 #Test Clients: Valide, non palindrome, invalide. 
 
 def test_route_palindrome_valide():
@@ -37,6 +44,9 @@ def test_route_palindrome_invalide():
     # Saisie non alphabétique -> erreur HTTP 400
     reponse = client.get("/palindrome/12345")
     assert reponse.status_code == 400
+    assert reponse.json()["detail"] == (
+        "Le paramètre 'chaine' est invalide : seules les lettres sont autorisées."
+    )
 
 
 #Test pour compter les voyelles: Normal, majuscules, accents, sans voyelle
@@ -55,6 +65,12 @@ def test_compter_voyelles_accents():
 def test_compter_voyelles_limite():
     # Cas limite : aucune voyelle
     assert compter_voyelles("bcdfg") == 0
+
+
+@pytest.mark.parametrize("chaine", ["", "12345", "!?"])
+def test_compter_voyelles_sans_lettre_leve_erreur(chaine):
+    with pytest.raises(ValueError):
+        compter_voyelles(chaine)
 
 #Test Clients: Valide, sans voyelle, invalide.
 
@@ -88,6 +104,12 @@ def test_inverser_majuscules_accents():
 def test_inverser_limite():
     # Cas limite : un seul caractere
     assert inverser("a") == "a"
+
+
+@pytest.mark.parametrize("chaine", ["", "12345", "abc1"])
+def test_inverser_invalide_leve_erreur(chaine):
+    with pytest.raises(ValueError):
+        inverser(chaine)
 
 #Test Clients: Valide, avec espaces, chiffres seuls, texte avec chiffres.
 

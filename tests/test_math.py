@@ -3,6 +3,7 @@ import math
 import pytest
 from fastapi.testclient import TestClient
 
+from app.erreurs import VERSION
 from app.main import app
 from app.outils.math import (
     EST_PREMIER_MAX,
@@ -44,12 +45,13 @@ def test_factorielle_trop_grand_leve_erreur():
 def test_route_factorielle_cas_normal():
     reponse = client.get("/factorielle/5")
     assert reponse.status_code == 200
-    assert reponse.json() == {"n": 5, "resultat": 120}
+    assert reponse.json() == {"resultat": {"n": 5, "resultat": 120}, "erreur": None, "version": VERSION}
 
 
 def test_route_factorielle_cas_erreur():
     reponse = client.get("/factorielle/-1")
     assert reponse.status_code == 400
+    assert reponse.json()["resultat"] is None
     assert reponse.json()["erreur"] == "Le nombre doit être positif ou nul."
 
 
@@ -86,12 +88,13 @@ def test_est_premier_trop_grand_leve_erreur():
 def test_route_est_premier_cas_normal():
     reponse = client.get("/est-premier/7")
     assert reponse.status_code == 200
-    assert reponse.json() == {"n": 7, "est_premier": True}
+    assert reponse.json() == {"resultat": {"n": 7, "est_premier": True}, "erreur": None, "version": VERSION}
 
 
 def test_route_est_premier_cas_erreur():
     reponse = client.get("/est-premier/-3")
     assert reponse.status_code == 400
+    assert reponse.json()["resultat"] is None
     assert reponse.json()["erreur"] == "Le nombre doit être positif ou nul."
 
 
@@ -117,10 +120,11 @@ def test_pgcd_zero_zero_leve_erreur():
 def test_route_pgcd_cas_normal():
     reponse = client.get("/pgcd/12/18")
     assert reponse.status_code == 200
-    assert reponse.json() == {"a": 12, "b": 18, "resultat": 6}
+    assert reponse.json() == {"resultat": {"a": 12, "b": 18, "resultat": 6}, "erreur": None, "version": VERSION}
 
 
 def test_route_pgcd_cas_erreur():
     reponse = client.get("/pgcd/0/0")
     assert reponse.status_code == 400
+    assert reponse.json()["resultat"] is None
     assert reponse.json()["erreur"] == "Le PGCD de 0 et 0 n'est pas défini."

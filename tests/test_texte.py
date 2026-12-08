@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.outils.texte import compter_voyelles, inverser, palindrome
+from app.outils.texte import compter_mots, compter_voyelles, inverser, palindrome
 
 client = TestClient(app)
 
@@ -135,3 +135,40 @@ def test_route_inverser_texte_avec_chiffres():
     # Texte melange avec des chiffres -> erreur HTTP 400
     reponse = client.get("/inverser/abc1")
     assert reponse.status_code == 400
+
+
+#Test pour compter les mots: Normal, limite (espaces en trop), erreur
+def test_compter_mots_normal():
+    assert compter_mots("bonjour le monde") == 3
+
+
+def test_compter_mots_limite():
+    # Cas limite : un seul mot entoure d'espaces
+    assert compter_mots("  bonjour  ") == 1
+
+
+@pytest.mark.parametrize("texte", ["", "   ", "123 456"])
+def test_compter_mots_sans_lettre_leve_erreur(texte):
+    with pytest.raises(ValueError):
+        compter_mots(texte)
+
+#Test Clients: Valide, un seul mot, invalide.
+
+def test_route_compter_mots_valide():
+    reponse = client.get("/compter-mots/bonjour le monde")
+    assert reponse.status_code == 200
+    assert reponse.json()["resultat"] == {"texte": "bonjour le monde", "nombre_mots": 3}
+
+
+def test_route_compter_mots_un_mot():
+    reponse = client.get("/compter-mots/bonjour")
+    assert reponse.status_code == 200
+    assert reponse.json()["resultat"]["nombre_mots"] == 1
+
+
+def test_route_compter_mots_invalide():
+    # Aucune lettre -> erreur HTTP 400
+    reponse = client.get("/compter-mots/12345")
+    assert reponse.status_code == 400
+    assert reponse.json()["resultat"] is None
+    assert reponse.json()["erreur"] == "Le texte doit contenir au moins une lettre"

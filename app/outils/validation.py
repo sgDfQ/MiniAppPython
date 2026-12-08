@@ -39,3 +39,13 @@ def code_postal(code):
     Lève ValueError s'il est vide."""
     _verifier_non_vide(code, "code")
     return re.fullmatch(r"[0-9]{5}", code) is not None
+
+
+def telephone(numero):
+    """Indique si le numéro est un numéro de téléphone français valide :
+    10 chiffres commençant par 0 (hors 00), ou +33 suivi de 9 chiffres.
+    Les espaces, points et tirets entre les chiffres sont acceptés.
+    Lève ValueError s'il est vide."""
+    _verifier_non_vide(numero, "numero")
+    chiffres = re.sub(r"[ .-]", "", numero)
+    return re.fullmatch(r"(0|\+33)[1-9][0-9]{8}", chiffres) is not None

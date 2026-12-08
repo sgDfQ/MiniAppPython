@@ -1,3 +1,5 @@
+from math import gcd
+
 FACTORIELLE_MAX = 100
 EST_PREMIER_MAX = 1_000_000_000_000
 
@@ -56,3 +58,15 @@ def pgcd(a: int, b: int) -> int:
     while b != 0:
         a, b = b, a % b
     return a
+
+
+def ppcm(a: int, b: int) -> int:
+    """Calcule le PPCM de deux entiers strictement positifs.
+
+    Utilise la relation ppcm(a, b) = a * b // pgcd(a, b).
+    Un paramètre inférieur ou égal à zéro lève une erreur.
+    """
+    if a <= 0 or b <= 0:
+        raise ValueError("Les nombres doivent être strictement positifs.")
+
+    return a * b // gcd(a, b)

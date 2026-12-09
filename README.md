@@ -218,6 +218,7 @@ Le projet suit le **GitHub Flow** : `main` est toujours fonctionnelle, personne 
 | [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser`, `compter_mots` |
 | [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd`, `ppcm` |
 | [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise`, `devise_euros` |
+
 Le détail des contributions est visible dans l'onglet [Pull requests](https://github.com/sgDfQ/MiniAppPython/pulls?q=is%3Apr) et avec `git shortlog -sn --all`.
 
 ## Licence

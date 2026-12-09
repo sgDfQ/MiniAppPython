@@ -60,7 +60,7 @@ Les routes sont en `GET`, sauf `/mdp-robuste` qui est en `POST` : un mot de pass
 Toutes les réponses, erreurs comprises, ont le même format :
 
 ```json
-{"resultat": ..., "erreur": null, "version": "1.1.0"}
+{"resultat": ..., "erreur": null, "version": "1.2.0"}
 ```
 
 En cas d'erreur, `resultat` vaut `null` et `erreur` contient le message ; le code HTTP reste le bon. Une requête mal formée (entrée hors du domaine accepté, paramètre vide…) renvoie une erreur **400**, une route inconnue une **404**, et un paramètre du mauvais type ou un corps JSON incomplet une **422** avec le message générique `"Requête invalide"`. Les routes de validation répondent à la question « cette valeur est-elle valide ? » : une valeur invalide n'est pas une erreur, elles renvoient **200** avec `"valide": false`.
@@ -93,46 +93,46 @@ Avec l'API lancée en local :
 
 ```bash
 curl http://localhost:8000/sante
-# {"resultat":{"statut":"ok"},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"statut":"ok"},"erreur":null,"version":"1.2.0"}
 
 curl http://localhost:8000/factorielle/5
-# {"resultat":{"n":5,"resultat":120},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"n":5,"resultat":120},"erreur":null,"version":"1.2.0"}
 
 curl http://localhost:8000/pgcd/12/18
-# {"resultat":{"a":12,"b":18,"resultat":6},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"a":12,"b":18,"resultat":6},"erreur":null,"version":"1.2.0"}
 
 curl http://localhost:8000/ppcm/12/18
-# {"resultat":{"a":12,"b":18,"resultat":36},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"a":12,"b":18,"resultat":36},"erreur":null,"version":"1.2.0"}
 
 curl http://localhost:8000/inverser/python
-# {"resultat":{"chaine":"python","inverse":"nohtyp"},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"chaine":"python","inverse":"nohtyp"},"erreur":null,"version":"1.2.0"}
 
 curl http://localhost:8000/euros-devise/100/usd
-# {"resultat":{"montant":100.0,"devise":"USD","resultat":108.0},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"montant":100.0,"devise":"USD","resultat":108.0},"erreur":null,"version":"1.2.0"}
 
 curl http://localhost:8000/devise-euros/108/usd
-# {"resultat":{"montant":108.0,"devise":"USD","resultat":100.0},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"montant":108.0,"devise":"USD","resultat":100.0},"erreur":null,"version":"1.2.0"}
 
 curl http://localhost:8000/code-postal/75001
-# {"resultat":{"code":"75001","valide":true},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"code":"75001","valide":true},"erreur":null,"version":"1.2.0"}
 
 curl http://localhost:8000/code-postal/abcde
-# {"resultat":{"code":"abcde","valide":false},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"code":"abcde","valide":false},"erreur":null,"version":"1.2.0"}
 
 curl http://localhost:8000/telephone/0612345678
-# {"resultat":{"numero":"0612345678","valide":true},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"numero":"0612345678","valide":true},"erreur":null,"version":"1.2.0"}
 
 curl -X POST http://localhost:8000/mdp-robuste \
      -H "Content-Type: application/json" \
      -d '{"mdp": "Abcdefg1"}'
-# {"resultat":{"valide":true},"erreur":null,"version":"1.1.0"}
+# {"resultat":{"valide":true},"erreur":null,"version":"1.2.0"}
 ```
 
 Exemple d'erreur :
 
 ```bash
 curl http://localhost:8000/factorielle/-1
-# HTTP 400 : {"resultat":null,"erreur":"Le nombre doit être positif ou nul.","version":"1.1.0"}
+# HTTP 400 : {"resultat":null,"erreur":"Le nombre doit être positif ou nul.","version":"1.2.0"}
 ```
 
 ## Tests
@@ -153,8 +153,8 @@ Le workflow [CI](.github/workflows/ci.yml) lance `ruff` puis `pytest` avec la co
 À chaque tag de version (`v*`), le workflow [Deploy](.github/workflows/deploy.yml) relance les tests puis construit l'image Docker et la publie sur [ghcr.io](https://github.com/sgDfQ/MiniAppPython/pkgs/container/miniapppython), avec le numéro de version et `latest`.
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 ## Structure du dépôt

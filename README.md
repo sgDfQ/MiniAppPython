@@ -73,6 +73,7 @@ En cas d'erreur, `resultat` vaut `null` et `erreur` contient le message ; le cod
 | math | `/factorielle/{n}` | Factorielle de `n` (entier positif ou nul) |
 | math | `/est-premier/{n}` | Indique si `n` est un nombre premier |
 | math | `/pgcd/{a}/{b}` | Plus grand commun diviseur de `a` et `b` |
+| math | `/ppcm/{a}/{b}` | Plus petit commun multiple de `a` et `b` |
 | texte | `/palindrome/{chaine}` | Indique si la chaîne est un palindrome (lettres uniquement) |
 | texte | `/voyelles/{chaine}` | Nombre de voyelles de la chaîne |
 | texte | `/inverser/{chaine}` | Chaîne inversée (texte sans chiffres) |
@@ -99,6 +100,9 @@ curl http://localhost:8000/factorielle/5
 
 curl http://localhost:8000/pgcd/12/18
 # {"resultat":{"a":12,"b":18,"resultat":6},"erreur":null,"version":"1.1.0"}
+
+curl http://localhost:8000/ppcm/12/18
+# {"resultat":{"a":12,"b":18,"resultat":36},"erreur":null,"version":"1.1.0"}
 
 curl http://localhost:8000/inverser/python
 # {"resultat":{"chaine":"python","inverse":"nohtyp"},"erreur":null,"version":"1.1.0"}
@@ -212,9 +216,8 @@ Le projet suit le **GitHub Flow** : `main` est toujours fonctionnelle, personne 
 |---|---|---|
 | [@NoeChv-n](https://github.com/NoeChv-n) | validation | Socle du projet (`/sante`, `erreurs.py`, dépendances), workflow CI, `email_valide`, `mdp_robuste`, `code_postal`, `telephone` |
 | [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser`, `compter_mots` |
-| [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd` |
+| [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd`, `ppcm` |
 | [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise`, `devise_euros` |
-
 Le détail des contributions est visible dans l'onglet [Pull requests](https://github.com/sgDfQ/MiniAppPython/pulls?q=is%3Apr) et avec `git shortlog -sn --all`.
 
 ## Licence

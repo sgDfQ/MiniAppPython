@@ -11,6 +11,7 @@ from app.outils.math import (
     est_premier,
     factorielle,
     pgcd,
+    ppcm,
 )
 
 client = TestClient(app)
@@ -45,7 +46,11 @@ def test_factorielle_trop_grand_leve_erreur():
 def test_route_factorielle_cas_normal():
     reponse = client.get("/factorielle/5")
     assert reponse.status_code == 200
-    assert reponse.json() == {"resultat": {"n": 5, "resultat": 120}, "erreur": None, "version": VERSION}
+    assert reponse.json() == {
+        "resultat": {"n": 5, "resultat": 120},
+        "erreur": None,
+        "version": VERSION,
+    }
 
 
 def test_route_factorielle_cas_erreur():
@@ -88,7 +93,11 @@ def test_est_premier_trop_grand_leve_erreur():
 def test_route_est_premier_cas_normal():
     reponse = client.get("/est-premier/7")
     assert reponse.status_code == 200
-    assert reponse.json() == {"resultat": {"n": 7, "est_premier": True}, "erreur": None, "version": VERSION}
+    assert reponse.json() == {
+        "resultat": {"n": 7, "est_premier": True},
+        "erreur": None,
+        "version": VERSION,
+    }
 
 
 def test_route_est_premier_cas_erreur():
@@ -120,7 +129,11 @@ def test_pgcd_zero_zero_leve_erreur():
 def test_route_pgcd_cas_normal():
     reponse = client.get("/pgcd/12/18")
     assert reponse.status_code == 200
-    assert reponse.json() == {"resultat": {"a": 12, "b": 18, "resultat": 6}, "erreur": None, "version": VERSION}
+    assert reponse.json() == {
+        "resultat": {"a": 12, "b": 18, "resultat": 6},
+        "erreur": None,
+        "version": VERSION,
+    }
 
 
 def test_route_pgcd_cas_erreur():
@@ -128,3 +141,51 @@ def test_route_pgcd_cas_erreur():
     assert reponse.status_code == 400
     assert reponse.json()["resultat"] is None
     assert reponse.json()["erreur"] == "Le PGCD de 0 et 0 n'est pas défini."
+
+
+# --- ppcm : fonction ---
+
+def test_ppcm_cas_normal():
+    assert ppcm(4, 6) == 12
+    assert ppcm(3, 7) == 21
+
+
+def test_ppcm_cas_limite():
+    assert ppcm(5, 5) == 5
+    assert ppcm(1, 9) == 9
+
+
+def test_ppcm_zero_ou_negatif_leve_erreur():
+    with pytest.raises(ValueError):
+        ppcm(0, 5)
+    with pytest.raises(ValueError):
+        ppcm(-4, 6)
+
+
+# --- ppcm : route ---
+
+def test_route_ppcm_cas_normal():
+    reponse = client.get("/ppcm/4/6")
+    assert reponse.status_code == 200
+    assert reponse.json() == {
+        "resultat": {"a": 4, "b": 6, "resultat": 12},
+        "erreur": None,
+        "version": VERSION,
+    }
+
+
+def test_route_ppcm_cas_limite():
+    reponse = client.get("/ppcm/5/5")
+    assert reponse.status_code == 200
+    assert reponse.json() == {
+        "resultat": {"a": 5, "b": 5, "resultat": 5},
+        "erreur": None,
+        "version": VERSION,
+    }
+
+
+def test_route_ppcm_cas_erreur():
+    reponse = client.get("/ppcm/0/5")
+    assert reponse.status_code == 400
+    assert reponse.json()["resultat"] is None
+    assert reponse.json()["erreur"] == "Les nombres doivent être strictement positifs."

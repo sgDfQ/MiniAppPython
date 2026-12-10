@@ -86,7 +86,7 @@ En cas d'erreur, `resultat` vaut `null` et `erreur` contient le message ; le cod
 | validation | `POST /mdp-robuste` | Corps `{"mdp": "..."}` : 8 caractères minimum, avec majuscule, minuscule et chiffre |
 | validation | `/code-postal/{code}` | Code postal français à 5 chiffres |
 | validation | `/telephone/{numero}` | Numéro français : 10 chiffres commençant par 0, ou `+33` (espaces, points et tirets acceptés) |
-| lot | `POST /lot` | Corps `{"operation": "...", "valeurs": [...]}` : applique `factorielle`, `compter_mots`, `celsius_fahrenheit` ou `email_valide` à chaque valeur |
+| lot | `POST /lot` | Corps `{"operation": "...", "valeurs": [...]}` : applique `factorielle`, `compter_mots`, `celsius_fahrenheit` ou `email_valide` à chaque valeur (1000 maximum) |
 
 ### Exemples de requêtes
 

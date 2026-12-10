@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from app.erreurs import VERSION
 from app.main import app
 from app.outils.lot import traiter_lot
+from app.routes.lot import LOT_MAX
 
 client = TestClient(app)
 
@@ -83,4 +84,20 @@ def test_route_lot_corps_incomplet():
 def test_route_lot_nan():
     # NaN n'est pas du JSON valide -> 422 au lieu d'une erreur 500
     reponse = client.post("/lot", content='{"operation": "celsius_fahrenheit", "valeurs": [NaN, 20]}')
+    assert reponse.status_code == 422
+
+
+def test_route_lot_texte_mal_encode():
+    # Caractere Unicode isole, impossible a renvoyer en UTF-8 -> 422
+    reponse = client.post("/lot", content=r'{"operation": "compter_mots", "valeurs": ["\ud800 a"]}')
+    assert reponse.status_code == 422
+
+
+def test_route_lot_taille_max():
+    # Cas limite : LOT_MAX valeurs acceptees, une de plus -> 422
+    reponse = client.post("/lot", json={"operation": "factorielle", "valeurs": [3] * LOT_MAX})
+    assert reponse.status_code == 200
+    assert len(reponse.json()["resultat"]) == LOT_MAX
+
+    reponse = client.post("/lot", json={"operation": "factorielle", "valeurs": [3] * (LOT_MAX + 1)})
     assert reponse.status_code == 422

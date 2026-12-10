@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.erreurs import reponse
-from app.routes import conversion, math, texte, validation
+from app.routes import conversion, lot, math, texte, validation
 
 app = FastAPI(title="Mini API")
 
@@ -31,3 +31,4 @@ app.include_router(math.router)
 app.include_router(texte.router)
 app.include_router(conversion.router)
 app.include_router(validation.router)
+app.include_router(lot.router)

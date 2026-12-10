@@ -55,7 +55,7 @@ La documentation interactive générée par FastAPI est sur http://localhost:800
 
 ## Utilisation
 
-Les routes sont en `GET`, sauf `/mdp-robuste` qui est en `POST` : un mot de passe ne doit jamais apparaître dans une URL (logs du serveur, historique du navigateur, monitoring), il est donc envoyé dans le corps JSON de la requête.
+Les routes sont en `GET`, sauf `/mdp-robuste` qui est en `POST` : un mot de passe ne doit jamais apparaître dans une URL (logs du serveur, historique du navigateur, monitoring), il est donc envoyé dans le corps JSON de la requête. `/lot` est aussi en `POST`, car elle reçoit une liste de valeurs.
 
 Toutes les réponses, erreurs comprises, ont le même format :
 
@@ -86,6 +86,7 @@ En cas d'erreur, `resultat` vaut `null` et `erreur` contient le message ; le cod
 | validation | `POST /mdp-robuste` | Corps `{"mdp": "..."}` : 8 caractères minimum, avec majuscule, minuscule et chiffre |
 | validation | `/code-postal/{code}` | Code postal français à 5 chiffres |
 | validation | `/telephone/{numero}` | Numéro français : 10 chiffres commençant par 0, ou `+33` (espaces, points et tirets acceptés) |
+| lot | `POST /lot` | Corps `{"operation": "...", "valeurs": [...]}` : applique `factorielle`, `compter_mots`, `celsius_fahrenheit` ou `email_valide` à chaque valeur |
 
 ### Exemples de requêtes
 
@@ -126,6 +127,11 @@ curl -X POST http://localhost:8000/mdp-robuste \
      -H "Content-Type: application/json" \
      -d '{"mdp": "Abcdefg1"}'
 # {"resultat":{"valide":true},"erreur":null,"version":"1.2.0"}
+
+curl -X POST http://localhost:8000/lot \
+     -H "Content-Type: application/json" \
+     -d '{"operation": "factorielle", "valeurs": [3, -1]}'
+# {"resultat":[{"valeur":3,"resultat":6,"erreur":null},{"valeur":-1,"resultat":null,"erreur":"Le nombre doit être positif ou nul."}],"erreur":null,"version":"1.2.0"}
 ```
 
 Exemple d'erreur :
@@ -171,12 +177,14 @@ MiniAppPython/
 │   │   ├── math.py
 │   │   ├── texte.py
 │   │   ├── conversion.py
-│   │   └── validation.py
+│   │   ├── validation.py
+│   │   └── lot.py
 │   └── outils/                fonctions métier et contrôles d'entrée, un fichier par module
 │       ├── math.py
 │       ├── texte.py
 │       ├── conversion.py
-│       └── validation.py
+│       ├── validation.py
+│       └── lot.py
 ├── tests/                     un fichier de test par module, plus test_sante.py et test_reponse.py
 ├── Dockerfile                 image Docker de l'API
 ├── requirements.txt
@@ -215,7 +223,7 @@ Le projet suit le **GitHub Flow** : `main` est toujours fonctionnelle, personne 
 | Membre | Module | Contributions |
 |---|---|---|
 | [@NoeChv-n](https://github.com/NoeChv-n) | validation | Socle du projet (`/sante`, `erreurs.py`, dépendances), workflow CI, `email_valide`, `mdp_robuste`, `code_postal`, `telephone` |
-| [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser`, `compter_mots` |
+| [@sgDfQ](https://github.com/sgDfQ) | texte | `palindrome`, `compter_voyelles`, `inverser`, `compter_mots`, `traiter_lot` |
 | [@franksamba-data](https://github.com/franksamba-data) | math | `factorielle`, `est_premier`, `pgcd`, `ppcm` |
 | [@adamfogiel](https://github.com/adamfogiel) | conversion | `celsius_fahrenheit`, `km_miles`, `euros_devise`, `devise_euros` |
 
